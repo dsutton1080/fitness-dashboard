@@ -1,90 +1,69 @@
 # fitness-dashboard
 
-Seeing what fitness data I can get from my watch and oura and seeing what ways I can display it.
+A personal training dashboard that combines running and cycling data from
+**Strava** with sleep and recovery data from an **Oura ring**, so training load
+and recovery can be read side by side on one page.
 
-# React + TypeScript + Vite
+## Features
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+- **Daily stats**: Oura readiness score, steps and sleep score.
+- **30-day trends**: readiness, sleep score and HRV over the last month.
+- **Training load vs. recovery**: Strava suffer score (bars) plotted against
+  Oura readiness and HRV (lines) on a dual-axis chart.
+- **Readiness contributors**: the factors Oura uses to build the readiness score.
+- **Run totals**: year-to-date and all-time distance and run count.
+- **Weekly mileage**: the last 12 weeks of running volume.
+- **Recent activities**: distance, time, pace, average heart rate and effort,
+  with a detail drawer showing heart-rate and elevation over the course of the
+  activity.
+- **Miles / kilometers** toggle.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| | |
+|---|---|
+| Framework | React 19 + Vite |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4, Catalyst UI components (Headless UI) |
+| Data fetching | TanStack Query |
+| Charts | Recharts |
+| Dates | date-fns |
+| Hosting | Coolify (self-hosted) |
 
-## React Compiler
+## Project structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-	globalIgnores(["dist"]),
-	{
-		files: ["**/*.{ts,tsx}"],
-		extends: [
-			// Other configs...
-
-			// Remove tseslint.configs.recommended and replace with this
-			tseslint.configs.recommendedTypeChecked,
-			// Alternatively, use this for stricter rules
-			tseslint.configs.strictTypeChecked,
-			// Optionally, add this for stylistic rules
-			tseslint.configs.stylisticTypeChecked,
-
-			// Other configs...
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-]);
+```
+src/
+  api/          Strava and Oura fetchers (mock data in dev, /api proxy otherwise)
+  hooks/        useStrava, useOura, useCombinedLoad (merges the two sources)
+  components/
+    cards/      Dashboard cards (trends, load vs recovery, mileage, activities)
+    layout/     App shell, header, footer
+  lib/          Date, formatting, polyline and HR-zone helpers
+  mocks/        Sample Strava and Oura API responses
+  pages/        Dashboard
+  types/        Strava and Oura response types
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Running locally
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+Requires Node 22.13+ and pnpm.
 
-export default defineConfig([
-	globalIgnores(["dist"]),
-	{
-		files: ["**/*.{ts,tsx}"],
-		extends: [
-			// Other configs...
-			// Enable lint rules for React
-			reactX.configs["recommended-typescript"],
-			// Enable lint rules for React DOM
-			reactDom.configs.recommended,
-		],
-		languageOptions: {
-			parserOptions: {
-				project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-				tsconfigRootDir: import.meta.dirname,
-			},
-			// other options...
-		},
-	},
-]);
+```bash
+pnpm install
+pnpm dev
 ```
 
-# Live-URL: https://fitness.dsutton.dev
+In development the app loads the sample responses in `src/mocks/`, so it runs
+without any API credentials. Set `VITE_USE_PROXY=true` to call the real APIs
+instead: the app expects a server-side proxy at `/api/strava/*` and
+`/api/oura/*` that adds the OAuth tokens, so tokens never reach the browser.
 
-# Running locally:
+Other scripts: `pnpm build`, `pnpm lint`, `pnpm preview`.
 
-- `pnpm install`
-- `pnpm run build`
-- `pnpm run dev`
+## Status
 
-# Status:
+The UI is complete against mock data. Next up is the token-holding proxy for
+live Strava and Oura data.
 
-- May 2nd, 2026: Project has been initialized and a pipeline has been set up on coolify for deployment from Github.
-- May 3rd, 2026: Mocked out adding a recharts component to display mock weekly mileage data. Also added tailscales catalyst ui kit components to the project.
+AI tools used on this project are listed in [AI-NOTES.md](AI-NOTES.md).
